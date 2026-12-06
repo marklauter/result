@@ -13,15 +13,15 @@
 	<ItemGroup>
 		<!-- Test + architecture-test stack (VSTest: Microsoft.NET.Test.Sdk + xunit.runner.visualstudio + coverlet) -->
 		<PackageVersion Include="coverlet.msbuild" Version="10.1.1" />
-		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-		<PackageVersion Include="xunit.v3" Version="3.2.2" />
+		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+		<PackageVersion Include="xunit.v3" Version="4.0.4" />
 		<!-- Granular xunit.v3 libs for the shared arch-test base (a class library, not an executable test project) -->
-		<PackageVersion Include="xunit.v3.extensibility.core" Version="3.2.2" />
-		<PackageVersion Include="xunit.v3.assert" Version="3.2.2" />
-		<PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+		<PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.4" />
+		<PackageVersion Include="xunit.v3.assert" Version="4.0.4" />
+		<PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
 		<PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
 		<!-- Property-based generators for the algebraic law tests. C#-native, so no FSharp.Core in the test tree. -->
-		<PackageVersion Include="CsCheck" Version="4.9.1" />
+		<PackageVersion Include="CsCheck" Version="5.0.2" />
 	</ItemGroup>
 
 	<ItemGroup>
