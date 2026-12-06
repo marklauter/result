@@ -14,7 +14,7 @@ internal static class ResultGen
     /// <summary>Every <see cref="Error"/> factory. <see cref="ErrorType.Undefined"/> has no factory — no valid instance carries it and the <c>Result</c>
     /// factories reject any that does — so generating through the factories covers exactly the error space a law can be stated over.</summary>
     private static readonly Gen<Func<ErrorCode, ErrorMessage, Error>> ErrorFactories =
-        Gen.OneOfConst<Func<ErrorCode, ErrorMessage, Error>>(
+        Gen.OneOf<Func<ErrorCode, ErrorMessage, Error>>(
             Error.Validation, Error.NotFound, Error.Gone, Error.Conflict);
 
     /// <summary>An <see cref="Error"/> of any factory-producible type, with a code and message that vary together so distinct errors compare unequal.</summary>
@@ -45,7 +45,7 @@ internal static class ResultGen
     public static readonly Gen<int> AnyInt =
         Gen.Frequency(
             (8, Gen.Int),
-            (1, Gen.OneOfConst(int.MinValue, int.MaxValue, 0, -1, 1)));
+            (1, Gen.OneOf(int.MinValue, int.MaxValue, 0, -1, 1)));
 
     /// <summary>Successes and failures over <see cref="AnyInt"/>, the payload generator the laws are stated over.</summary>
     public static readonly Gen<Result<int>> IntResult = ResultOf(AnyInt);
