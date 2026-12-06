@@ -9,8 +9,8 @@
 		<Authors>Mark Lauter</Authors>
 		<Description>A closed Result&lt;T&gt; hierarchy for modeling domain failure as a value instead of an exception. Success and Failure are its only inhabitants, so exhaustiveness is a compile-time fact rather than a runtime switch. Map, Bind, and Match compose the happy path; BindAsync carries a chain into ValueTask; Apply and Sequence accumulate every error across independent checks instead of stopping at the first. Errors are typed and carry a machine-readable code alongside a human-readable message.</Description>
 		<Copyright>Copyright (c) 2026 Mark Lauter</Copyright>
-		<PackageProjectUrl>https://github.com/marklauter/result</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/marklauter/result</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/msl-armory/result</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/msl-armory/result</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>result;result-type;either;railway-oriented;functional;error-handling;applicative;validation;discriminated-union;monad;domain-modeling;ddd;dotnet;msl-armory</PackageTags>
 		<NeutralLanguage>en-US</NeutralLanguage>
