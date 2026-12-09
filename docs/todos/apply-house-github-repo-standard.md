@@ -8,8 +8,8 @@ priority: medium
 status: closed
 ---
 
-Bring `marklauter/result` in line with `marklauter/plumber`,
-`marklauter/pool`, and `marklauter/dynamodblite`, the reference repos for the
+Bring `msl-armory/result` in line with `msl-armory/plumber`,
+`msl-armory/pool`, and `msl-armory/dynamodblite`, the reference repos for the
 house standard.
 
 ## Done

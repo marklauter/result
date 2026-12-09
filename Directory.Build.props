@@ -46,6 +46,8 @@
 		<!-- IDE1006 naming-rule : test method names (underscores, missing Async suffix) are intentional. -->
 		<!-- IDE0079 unnecessary-suppression : keeps inline IDISP/analyzer suppressions in test code from being flagged. -->
 		<NoWarn>$(NoWarn);CA1707;CA1515;CA1812;IDE1006;IDE0079</NoWarn>
+		<!-- xunit.v3 4.x moves to Microsoft.Testing.Platform v2, which drops the VSTest bridge; opt out so `dotnet test` keeps VSTest and the coverlet.msbuild coverage floor. -->
+		<IsTestingPlatformApplication>false</IsTestingPlatformApplication>
 	</PropertyGroup>
 
 	<ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
