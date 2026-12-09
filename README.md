@@ -128,15 +128,19 @@ Result<Address> address = Result.Apply(
     City.Checked(cityInput));
 ```
 
-### Or stop at the first failure
+### Map, then sequence
 
-Accumulation means every element's function runs. When the mapping is expensive — a lookup per row, a call per element — you usually want the opposite: stop as soon as one fails and skip the rest. `Traverse` is that half, Haskell's `traverse` at `Either`, whose applicative short-circuits.
+`Sequence` also takes a fallible function, mapping each input and sequencing the results in one pass:
 
 ```csharp
-Result<ImmutableArray<Order>> orders = ids.Traverse(LoadOrder);
+Result<ImmutableArray<Order>> orders = ids.Sequence(LoadOrder);
 ```
 
-`LoadOrder` is not called for the ids after the first failure, and the returned failure carries that element's errors and no others. `source.Select(fn).Sequence()` is the accumulating spelling of the same traversal: it evaluates every element and reports every error. The two agree exactly when nothing fails, so the choice is only ever about which failure behavior you want — and about the work you skip by not needing the rest.
+Every input is mapped and every error is reported. When the function is expensive, pass `Failures.StopAtFirst` to stop at the first failure and skip the rest:
+
+```csharp
+Result<ImmutableArray<Order>> orders = ids.Sequence(LoadOrder, Failures.StopAtFirst);
+```
 
 ## Errors
 
@@ -166,8 +170,7 @@ The factories take only the typed wrappers, so a code and a message can never be
 | `Bind` / `SelectMany` | Chains a fallible step. Short-circuits. |
 | `BindAsync`, `MapAsync`, `MatchAsync` | Carry a chain through `ValueTask<Result<T>>`. |
 | `Match` | Folds both paths to a value. |
-| `Sequence` | Turns a collection of `Result<T>` into `Result<ImmutableArray<T>>`. Overloads for `IEnumerable`, `ReadOnlySpan`, and `ImmutableArray`. |
-| `Traverse` | Maps a fallible function over a collection into `Result<ImmutableArray<TResult>>`, stopping at the first failure. Same overloads. |
+| `Sequence` | Turns a collection of `Result<T>` into `Result<ImmutableArray<T>>`. Overloads for `IEnumerable`, `ReadOnlySpan`, and `ImmutableArray`. With a function, maps each input first; `Failures.StopAtFirst` stops at the first failure. |
 
 A `Failure` always carries at least one error: the factories enforce it, and the inhabitant's constructor is internal, so there's no way around them. `Failure` equality is structural over the errors, element-wise and order-sensitive, because the error collection is library-owned.
 
