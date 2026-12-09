@@ -1,9 +1,9 @@
-[![.NET Tests](https://github.com/marklauter/result/actions/workflows/dotnet.tests.yml/badge.svg)](https://github.com/marklauter/result/actions/workflows/dotnet.tests.yml)
-[![.NET Publish](https://github.com/marklauter/result/actions/workflows/dotnet.publish.yml/badge.svg)](https://github.com/marklauter/result/actions/workflows/dotnet.publish.yml)
+[![.NET Tests](https://github.com/msl-armory/result/actions/workflows/dotnet.tests.yml/badge.svg)](https://github.com/msl-armory/result/actions/workflows/dotnet.tests.yml)
+[![.NET Publish](https://github.com/msl-armory/result/actions/workflows/dotnet.publish.yml/badge.svg)](https://github.com/msl-armory/result/actions/workflows/dotnet.publish.yml)
 [![NuGet](https://img.shields.io/nuget/v/MSL.Results?logo=nuget)](https://www.nuget.org/packages/MSL.Results/)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blue)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0/)
 
-![MSL Armory](https://raw.githubusercontent.com/marklauter/result/main/images/msl.armory.small.png "MSL Armory")
+![MSL Armory](https://raw.githubusercontent.com/msl-armory/result/main/images/msl.armory.small.png "MSL Armory")
 
 # Results
 
@@ -174,4 +174,4 @@ A `Failure` always carries at least one error: the factories enforce it, and the
 `Success` equality is the payload's. It delegates to `EqualityComparer<T>.Default`, so two successes are equal exactly when their values are, and a payload that compares by reference keeps comparing by reference here. `Sequence` returns `Result<ImmutableArray<T>>`, and `ImmutableArray<T>` compares its underlying array by reference, so two structurally identical successes are not `==`. Compare those payloads with `SequenceEqual` through `Match`.
 
 ---
-[Repository](https://github.com/marklauter/result) · [NuGet](https://www.nuget.org/packages/MSL.Results/) · [MIT License](https://github.com/marklauter/result/blob/main/LICENSE) · [Report an issue](https://github.com/marklauter/result/issues)
+[Repository](https://github.com/msl-armory/result) · [NuGet](https://www.nuget.org/packages/MSL.Results/) · [MIT License](https://github.com/msl-armory/result/blob/main/LICENSE) · [Report an issue](https://github.com/msl-armory/result/issues)
