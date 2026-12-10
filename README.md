@@ -151,6 +151,20 @@ public static Result<Sku> Checked(string input) =>
 
 The two pattern checks are independent of each other: both need a non-null input and nothing more, which the gate has already established. Bind them and the chain reports the disallowed character while hiding the boundary hyphen, so the caller fixes one, resubmits, and learns about the other. Accumulation pays off only when the errors carry distinct codes: two failures sharing one `sku.invalid` leave the caller separating them by message text alone.
 
+### Map, then sequence
+
+`Sequence` also takes a fallible function, mapping each input and sequencing the results in one pass:
+
+```csharp
+Result<ImmutableArray<Order>> orders = ids.Sequence(LoadOrder);
+```
+
+Every input is mapped and every error is reported. When the function is expensive, pass `Failures.StopAtFirst` to stop at the first failure and skip the rest:
+
+```csharp
+Result<ImmutableArray<Order>> orders = ids.Sequence(LoadOrder, Failures.StopAtFirst);
+```
+
 ## Errors
 
 `Error` is a readonly record struct carrying a typed category (`Type`), a stable machine-readable code, and a human-readable message. The category is what your caller branches on — map it to a status code at the boundary and leave the core transport-agnostic.
@@ -179,7 +193,7 @@ The factories take only the typed wrappers, so a code and a message can never be
 | `Bind` / `SelectMany` | Chains a fallible step. Short-circuits. |
 | `BindAsync`, `MapAsync`, `MatchAsync` | Carry a chain through `ValueTask<Result<T>>`. |
 | `Match` | Folds both paths to a value. |
-| `Sequence` | Turns a collection of `Result<T>` into `Result<ImmutableArray<T>>`. Overloads for `IEnumerable`, `ReadOnlySpan`, and `ImmutableArray`. |
+| `Sequence` | Turns a collection of `Result<T>` into `Result<ImmutableArray<T>>`. Overloads for `IEnumerable`, `ReadOnlySpan`, and `ImmutableArray`. With a function, maps each input first; `Failures.StopAtFirst` stops at the first failure. |
 
 A `Failure` always carries at least one error. The factories enforce it, and the inhabitant's constructor is internal, so there's no way around them. `Failure` equality is structural over the errors, element-wise and order-sensitive, because the error collection is library-owned.
 

@@ -6,7 +6,8 @@ namespace Results;
 /// <summary>
 /// Applicative sequencing for collections of results. All successes yield the collected array. Any failure yields every error accumulated in input order. This
 /// is the collection-shaped counterpart of the <see cref="Result.Apply{T, TResult}(Result{System.Func{T, TResult}}, Result{T})"/> applicative: a batch of
-/// independent parses reports every error in one pass rather than stopping at the first.
+/// independent parses reports every error in one pass rather than stopping at the first. The mapping overloads can stop at the first failure instead, through
+/// <see cref="Failures.StopAtFirst"/>.
 /// </summary>
 public static class ResultSequence
 {
@@ -134,4 +135,117 @@ public static class ResultSequence
         => results.IsDefault
             ? throw new ArgumentNullException(nameof(results))
             : Sequence(results.AsSpan());
+
+    /// <summary>Maps <paramref name="fn"/> over <paramref name="source"/> and sequences the results.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="fn"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="failures"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException"><paramref name="fn"/> returned <see langword="null"/>.</exception>
+    public static Result<ImmutableArray<TResult>> Sequence<T, TResult>(
+        this IEnumerable<T> source,
+        Func<T, Result<TResult>> fn,
+        Failures failures = Failures.Accumulate)
+        where T : notnull
+        where TResult : notnull
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(fn);
+        ThrowIfUndefined(failures);
+
+        ImmutableArray<TResult>.Builder? values = null;
+        Result<TResult>.Failure? first = null;
+        ImmutableArray<Error>.Builder? errors = null;
+        var index = 0;
+        foreach (var item in source)
+        {
+            switch (fn(item))
+            {
+                case Result<TResult>.Success success:
+                    if (first is null)
+                        (values ??= ImmutableArray.CreateBuilder<TResult>()).Add(success.Value);
+                    break;
+                case Result<TResult>.Failure failure when failures == Failures.StopAtFirst:
+                    return new Result<ImmutableArray<TResult>>.Failure(failure.Errors);
+                case Result<TResult>.Failure failure when first is null:
+                    first = failure;
+                    break;
+                case Result<TResult>.Failure failure:
+                    errors ??= first.Errors.ToBuilder();
+                    errors.AddRange(failure.Errors);
+                    break;
+                default:
+                    throw new ArgumentException($"fn returned null for the input at index {index}", nameof(fn));
+            }
+
+            index++;
+        }
+
+        return first is null
+            ? Result.Success(values?.ToImmutable() ?? [])
+            : new Result<ImmutableArray<TResult>>.Failure(errors?.ToImmutable() ?? first.Errors);
+    }
+
+    /// <summary>Maps <paramref name="fn"/> over <paramref name="source"/> and sequences the results.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="fn"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="failures"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException"><paramref name="fn"/> returned <see langword="null"/>.</exception>
+    public static Result<ImmutableArray<TResult>> Sequence<T, TResult>(
+        this ReadOnlySpan<T> source,
+        Func<T, Result<TResult>> fn,
+        Failures failures = Failures.Accumulate)
+        where T : notnull
+        where TResult : notnull
+    {
+        ArgumentNullException.ThrowIfNull(fn);
+        ThrowIfUndefined(failures);
+
+        ImmutableArray<TResult>.Builder? values = null;
+        Result<TResult>.Failure? first = null;
+        ImmutableArray<Error>.Builder? errors = null;
+        for (var i = 0; i < source.Length; i++)
+        {
+            switch (fn(source[i]))
+            {
+                case Result<TResult>.Success success:
+                    if (first is null)
+                        (values ??= ImmutableArray.CreateBuilder<TResult>(source.Length)).Add(success.Value);
+                    break;
+                case Result<TResult>.Failure failure when failures == Failures.StopAtFirst:
+                    return new Result<ImmutableArray<TResult>>.Failure(failure.Errors);
+                case Result<TResult>.Failure failure when first is null:
+                    first = failure;
+                    break;
+                case Result<TResult>.Failure failure:
+                    errors ??= first.Errors.ToBuilder();
+                    errors.AddRange(failure.Errors);
+                    break;
+                default:
+                    throw new ArgumentException($"fn returned null for the input at index {i}", nameof(fn));
+            }
+        }
+
+        return first is null
+            ? Result.Success(values?.MoveToImmutable() ?? [])
+            : new Result<ImmutableArray<TResult>>.Failure(errors?.ToImmutable() ?? first.Errors);
+    }
+
+    /// <summary>Maps <paramref name="fn"/> over <paramref name="source"/> and sequences the results.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="default"/> or <paramref name="fn"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="failures"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException"><paramref name="fn"/> returned <see langword="null"/>.</exception>
+    [OverloadResolutionPriority(1)]
+    public static Result<ImmutableArray<TResult>> Sequence<T, TResult>(
+        this ImmutableArray<T> source,
+        Func<T, Result<TResult>> fn,
+        Failures failures = Failures.Accumulate)
+        where T : notnull
+        where TResult : notnull
+        => source.IsDefault
+            ? throw new ArgumentNullException(nameof(source))
+            : source.AsSpan().Sequence(fn, failures);
+
+    private static void ThrowIfUndefined(Failures failures)
+    {
+        if (!Enum.IsDefined(failures))
+            throw new ArgumentOutOfRangeException(nameof(failures), failures, null);
+    }
 }
